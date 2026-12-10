@@ -37,14 +37,16 @@ export function orderFromApi(sale) {
 async function renderOrders(user) {
     const list = $('[data-orders]');
     if (!list) return;
-    let orders = [...store.get('orders', []), ...data().orders];
+    const sameEmail = (o) => o.email?.toLowerCase() === user.email.toLowerCase();
+    let mine = [...store.get('orders', []), ...data().orders].filter(sameEmail);
     if (connected()) {
-        // The account's sales first (they have the latest status), then this browser's checkouts
-        const fromServer = await request('GET', 'sales.json').then((sales) => sales.map(orderFromApi)).catch(() => []);
+        // The account's own sales first (the backend links a logged-in customer's purchases, and they
+        // have the latest status), then orders this browser placed before logging in, by email
+        const fromServer =
+            user.role === 'customer' ? await request('GET', 'sales.json').then((sales) => sales.map(orderFromApi)).catch(() => []) : [];
         const ids = new Set(fromServer.map((o) => o.id));
-        orders = [...fromServer, ...store.get('orders', []).filter((o) => !ids.has(o.id))];
+        mine = [...fromServer, ...store.get('orders', []).filter((o) => !ids.has(o.id) && sameEmail(o))];
     }
-    const mine = orders.filter((o) => o.email.toLowerCase() === user.email.toLowerCase());
     $('[data-orders-empty]').hidden = mine.length > 0;
     list.innerHTML = mine
         .map((o) => {

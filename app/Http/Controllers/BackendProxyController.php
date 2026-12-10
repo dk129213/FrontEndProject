@@ -38,7 +38,9 @@ class BackendProxyController extends Controller
     {
         abort_unless(Backend::enabled(), 404);
 
-        $headers = [];
+        // The visitor's own address, so the backend's login limit counts each visitor on their own
+        // (the backend trusts it because only this site can reach it: TRUSTED_PROXIES in compose.yaml)
+        $headers = ['X-Forwarded-For' => $request->ip()];
         foreach (self::FORWARD as $name) {
             if ($request->headers->has($name)) {
                 $headers[$name] = $request->header($name);

@@ -295,11 +295,21 @@ function carForm() {
     };
     const number = (name) => (val(name) === '' ? undefined : Number(val(name).replace(/\D/g, '')));
 
-    // The backend starts every car as available and gives it to whoever adds it
-    ['status', 'salesman_id'].forEach((name) => {
-        const field = el(name)?.closest('.field');
-        if (field) field.hidden = true;
-    });
+    // The backend starts every car as available. It belongs to whoever adds it, or for an
+    // admin, to the salesperson chosen here (the list comes from the backend's users)
+    el('status')?.closest('.field')?.setAttribute('hidden', '');
+    const salesman = el('salesman_id');
+    if (salesman) {
+        api('GET', 'users.json')
+            .then((list) => {
+                const me = currentUser().id;
+                salesman.innerHTML = list
+                    .filter((u) => ['salesman', 'admin'].includes(u.role))
+                    .map((u) => `<option value="${u.id}"${u.id === me ? ' selected' : ''}>${escapeHtml(`${u.first_name} ${u.last_name}`.trim())}${u.id === me ? ' (you)' : ''}</option>`)
+                    .join('');
+            })
+            .catch(() => salesman.closest('.field').setAttribute('hidden', ''));
+    }
     const description = el('description');
     description.required = true;
     description.dataset.error = 'Describe the car in a sentence or two.';
@@ -330,6 +340,7 @@ function carForm() {
                 price: number('price'),
                 description: val('description'),
             };
+            if (salesman && !salesman.closest('.field').hidden) body.salesman_id = Number(salesman.value);
             let car;
             try {
                 car = await api('POST', 'cars', body);

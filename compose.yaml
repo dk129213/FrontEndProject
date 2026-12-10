@@ -34,6 +34,8 @@ services:
       APP_ENV: production
       # Several requests at once: the frontend reads the car details in parallel
       PHP_CLI_SERVER_WORKERS: 8
+      # Only this site reaches the backend, so it may say who the visitor is (X-Forwarded-For)
+      TRUSTED_PROXIES: '*'
       APP_DEBUG: 'false'
       # Links in the API's answers: uploaded photos go through the frontend, sample photos are the frontend's
       APP_URL: http://localhost:${RIVA_PORT:-8000}/backend
