@@ -10,29 +10,29 @@
 
 :root {
     color-scheme: light;
-    --paper: #f1f2f4;
-    --surface: #ffffff;
-    --surface-sunk: #e8eaed;
-    --line: #dfe2e6;
-    --line-strong: #80868f;
-    --ink: #0e1013;
-    --ink-muted: #565c66;
-    --signal: #c4470f;
-    --signal-strong: #a63a0a;
-    --signal-ink: #a33a0a;
-    --signal-soft: #fbe6da;
+    --paper: #f2f0eb;
+    --surface: #fffdf9;
+    --surface-sunk: #e8e5de;
+    --line: #dcd8cf;
+    --line-strong: #857f74;
+    --ink: #14120f;
+    --ink-muted: #5a554c;
+    --signal: #c93f08;
+    --signal-strong: #a83505;
+    --signal-ink: #a33404;
+    --signal-soft: #fde2d2;
     --on-signal: #ffffff;
-    --sea: #1f5fbf;
-    --sea-strong: #174a96;
-    --sea-soft: #e3ecfa;
-    --sea-band: #15171b;
-    --on-sea-band: #f4f5f7;
-    --on-sea-band-muted: #a8aeb8;
-    --deep: #121418;
-    --on-deep: #f4f5f7;
-    --on-deep-muted: #a3a9b3;
-    --inverse: #0e1013;
-    --on-inverse: #f4f5f7;
+    --sea: #285ca6;
+    --sea-strong: #1d4680;
+    --sea-soft: #e2eaf5;
+    --sea-band: #14120f;
+    --on-sea-band: #f5f2ec;
+    --on-sea-band-muted: #aaa49a;
+    --deep: #14120f;
+    --on-deep: #f5f2ec;
+    --on-deep-muted: #aaa49a;
+    --inverse: #14120f;
+    --on-inverse: #f5f2ec;
     --success: #1d7a3e;
     --success-soft: #e3f3e8;
     --warning: #855600;
@@ -42,14 +42,14 @@
     --on-danger: #ffffff;
 
     /* The studio stage behind every cut-out car */
-    --stage: radial-gradient(120% 90% at 50% 18%, #ffffff 0%, #f4f5f7 46%, #e2e5e9 100%);
-    --stage-floor: rgba(14, 16, 19, 0.28);
+    --stage: radial-gradient(120% 90% at 50% 18%, #fffefb 0%, #f5f2ec 46%, #e4e0d7 100%);
+    --stage-floor: rgba(20, 18, 15, 0.3);
 
     /* Photo overlays stay dark in both themes so white text reads on them */
     --scrim: 12, 14, 18;
 
-    --shadow-card: 0 1px 2px rgba(14, 16, 19, 0.05), 0 0 0 1px rgba(14, 16, 19, 0.04);
-    --shadow-lift: 0 24px 48px -20px rgba(14, 16, 19, 0.28);
+    --shadow-card: 0 1px 2px rgba(40, 30, 18, 0.06), 0 0 0 1px rgba(40, 30, 18, 0.05);
+    --shadow-lift: 0 30px 60px -24px rgba(60, 32, 10, 0.32);
     --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--sea);
 
     --font-sans: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
@@ -67,8 +67,8 @@
 
     --radius-sm: 4px;
     --radius-md: 10px;
-    --radius-lg: 18px;
-    --radius-xl: 28px;
+    --radius-lg: 20px;
+    --radius-xl: 36px;
     --radius-pill: 999px;
 
     --control-sm: 32px;
@@ -83,29 +83,29 @@
 
 :root[data-theme='dark'] {
     color-scheme: dark;
-    --paper: #0b0c0e;
-    --surface: #16181c;
-    --surface-sunk: #0f1013;
-    --line: #262a30;
-    --line-strong: #6b727c;
-    --ink: #f2f3f5;
-    --ink-muted: #a1a7b0;
-    --signal: #ff7a3d;
-    --signal-strong: #ff9461;
-    --signal-ink: #ffad85;
-    --signal-soft: #34190c;
+    --paper: #0d0c0b;
+    --surface: #181614;
+    --surface-sunk: #11100e;
+    --line: #2a2724;
+    --line-strong: #736c62;
+    --ink: #f4f1ea;
+    --ink-muted: #a8a197;
+    --signal: #ff6a26;
+    --signal-strong: #ff8a52;
+    --signal-ink: #ffa577;
+    --signal-soft: #361708;
     --on-signal: #1a0c04;
     --sea: #7aa8f0;
     --sea-strong: #a3c3f5;
     --sea-soft: #132137;
-    --sea-band: #16181c;
-    --on-sea-band: #f2f3f5;
-    --on-sea-band-muted: #a1a7b0;
-    --deep: #16181c;
-    --on-deep: #f2f3f5;
-    --on-deep-muted: #a1a7b0;
-    --inverse: #f2f3f5;
-    --on-inverse: #0b0c0e;
+    --sea-band: #181614;
+    --on-sea-band: #f4f1ea;
+    --on-sea-band-muted: #a8a197;
+    --deep: #181614;
+    --on-deep: #f4f1ea;
+    --on-deep-muted: #a8a197;
+    --inverse: #f4f1ea;
+    --on-inverse: #0d0c0b;
     --success: #5fd08a;
     --success-soft: #11301c;
     --warning: #f2b54a;
@@ -113,7 +113,7 @@
     --danger: #ff8a80;
     --danger-soft: #3a1513;
     --on-danger: #1f0705;
-    --stage: radial-gradient(110% 85% at 50% 15%, #33373e 0%, #1c1f24 50%, #121417 100%);
+    --stage: radial-gradient(110% 85% at 50% 15%, #37332e 0%, #1e1b18 50%, #12110f 100%);
     --stage-floor: rgba(0, 0, 0, 0.7);
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04);
     --shadow-lift: 0 24px 48px -18px rgba(0, 0, 0, 0.8);
@@ -230,28 +230,28 @@ textarea {
 .display-xl,
 .display-l,
 .heading {
-    font-variation-settings: 'wdth' 116;
-    font-weight: 800;
+    font-variation-settings: 'wdth' 125;
+    font-weight: 880;
     text-wrap: balance;
 }
 
 .display-xl {
-    font-size: clamp(36px, 4.1vw, 54px);
-    line-height: 1.04;
-    letter-spacing: -0.025em;
+    font-size: clamp(42px, 6.4vw, 96px);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
 }
 
 .display-l {
-    font-size: clamp(30px, 3.6vw, 42px);
-    line-height: 1.08;
-    letter-spacing: -0.02em;
+    font-size: clamp(32px, 4.4vw, 60px);
+    line-height: 1;
+    letter-spacing: -0.03em;
 }
 
 .heading {
-    font-size: clamp(24px, 2.4vw, 30px);
-    line-height: 1.15;
-    letter-spacing: -0.015em;
-    font-weight: 780;
+    font-size: clamp(28px, 3.2vw, 44px);
+    line-height: 1.02;
+    letter-spacing: -0.028em;
+    font-weight: 860;
 }
 
 .title {
@@ -4353,382 +4353,427 @@ body[data-require-role]:not(.auth-ok) .side-nav {
     background: var(--stage);
 }
 
+
 /* ==========================================================================
-   Cinematic homepage: the film plays to the next chapter on each scroll
-   Default is a still (no JS). JS adds .cine--live.
+   Bold look: night studio hero, wide heavy type, a ticker and sharper cards.
+   Layered on top of the sections above so every page picks it up.
    ========================================================================== */
 
-.cine {
-    position: relative;
-    background: #07080a;
-    color: #f4f5f7;
-}
-
-.cine__sticky {
-    position: relative;
-    height: calc(100dvh - var(--header-h));
-    min-height: 560px;
-    overflow: hidden;
-}
-
-.cine__video,
-.cine__poster {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-/* Two stacked videos: the forward film and its reversed copy */
-.cine__video {
-    display: none;
-    opacity: 0;
-}
-
-.cine--live .cine__video {
-    display: block;
-}
-
-.cine__video.is-active {
-    opacity: 1;
-}
-
-.cine--live.is-ready .cine__poster {
-    opacity: 0;
-    transition: opacity 0.4s ease;
-}
-
-.cine__shade {
-    position: absolute;
-    inset: 0;
-    background:
-        linear-gradient(90deg, rgba(5, 6, 8, 0.72) 0%, rgba(5, 6, 8, 0.25) 45%, rgba(5, 6, 8, 0) 70%),
-        linear-gradient(0deg, rgba(5, 6, 8, 0.75) 0%, rgba(5, 6, 8, 0) 40%);
-    pointer-events: none;
-}
-
-.cine__captions {
-    position: relative;
-    height: 100%;
-}
-
-.cine__caption {
-    position: absolute;
-    left: var(--space-5);
-    top: 9%;
-    transform: none;
-    max-width: 520px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
-}
-
-.cine__caption p {
-    color: rgba(244, 245, 247, 0.85);
-    font-size: 17px;
-    line-height: 26px;
-}
-
-.cine__caption--right {
-    left: auto;
-    right: var(--space-5);
-    text-align: right;
-    align-items: flex-end;
-}
-
-.cine__caption--final {
-    top: auto;
-    bottom: var(--space-9);
-    transform: none;
-    left: var(--space-5);
-    right: var(--space-5);
-    max-width: none;
-    align-items: center;
-    text-align: center;
-}
-
-.cine__search {
-    margin: 0;
-    width: 100%;
-    text-shadow: none;
-    color: var(--ink);
-}
-
-/* Static mode: show the opening headline and the search, nothing else */
-.cine:not(.cine--live) .cine__caption:not(.cine__caption--intro):not(.cine__caption--final) {
-    display: none;
-}
-
-.cine:not(.cine--live) .cine__caption--intro {
-    top: var(--space-8);
-    transform: none;
-}
-
-/* Live mode: a chapter's caption fades in once the film reaches it */
-.cine--live .cine__caption {
-    opacity: 0;
-    transform: translateY(20px);
-    visibility: hidden;
-    transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out), visibility 0s linear 0.6s;
-}
-
-.cine--live .cine__caption.is-on {
-    opacity: 1;
-    transform: none;
-    visibility: visible;
-    transition-delay: 0s;
-}
-
-/* Chapter dots on the right edge */
-.cine__dots {
-    position: absolute;
-    right: var(--space-5);
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-}
-
-.cine__dots button {
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-}
-
-.cine__dots button::before {
+/* Fine grain over the whole page, so flat panels feel printed, not flat */
+body::after {
     content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.45);
-    transition: transform 0.3s var(--ease-out), background-color 0.3s ease;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.cine__dots button:hover::before {
-    background: rgba(255, 255, 255, 0.8);
+html {
+    scroll-behavior: smooth;
 }
 
-.cine__dots button[aria-current='step']::before {
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+p {
+    text-wrap: pretty;
+}
+
+/* Buttons: pill shaped, heavier, a physical press */
+.btn {
+    border-radius: var(--radius-pill);
+    font-weight: 720;
+    letter-spacing: -0.005em;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-out), box-shadow 0.2s ease;
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+.btn--primary {
+    box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--signal) 80%, transparent);
+}
+
+.btn--primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 30px -14px color-mix(in srgb, var(--signal) 90%, transparent);
+}
+
+.btn--secondary {
+    border-width: 1.5px;
+    border-color: var(--ink);
+}
+
+.btn--secondary:hover {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+/* Header: a heavier wordmark and an orange bar under the current page */
+.brand__name {
+    font-size: 21px;
+    font-weight: 900;
+    font-variation-settings: 'wdth' 125;
+    letter-spacing: -0.03em;
+}
+
+.main-nav a {
+    font-weight: 650;
+}
+
+.main-nav a[aria-current='page']::after {
+    height: 4px;
+    border-radius: 0;
+}
+
+/* ---- Hero: a night studio in both themes ---- */
+.showroom__stage {
+    /* The stage keeps its own dark palette, whatever the site theme */
+    --ink: #f4f1ea;
+    --ink-muted: #b4ada2;
+    --surface: #1d1a17;
+    --line-strong: #5d574f;
+    --inverse: #f4f1ea;
+    --on-inverse: #0d0c0b;
+    color: var(--ink);
+    background:
+        radial-gradient(60% 55% at 70% 100%, color-mix(in srgb, var(--signal) 34%, transparent) 0%, transparent 70%),
+        radial-gradient(90% 80% at 60% 0%, #2c2824 0%, #141210 55%, #0b0a09 100%);
+    min-height: clamp(600px, calc(100dvh - var(--header-h) - 96px), 780px);
+}
+
+/* Floor line where the car stands */
+.showroom__stage::before {
+    inset: auto 0 0;
+    height: 30%;
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.45));
+}
+
+:root[data-theme='dark'] .showroom__stage::before {
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.45));
+}
+
+.showroom__copy .display-xl {
+    font-size: clamp(42px, 5.2vw, 80px);
+}
+
+.showroom__copy .display-xl em {
+    display: block;
+    font-style: normal;
+    color: var(--signal);
+}
+
+:root:not([data-theme='dark']) .showroom__copy .display-xl em {
+    color: #ff6a26;
+}
+
+.showroom__copy p {
+    color: var(--ink-muted);
+}
+
+.showroom__copy .lane {
+    width: 28px;
+}
+
+/* The brand set huge behind the car, outlined */
+.showroom__word {
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    bottom: 34%;
+    font-size: clamp(90px, 15vw, 230px);
+    line-height: 0.8;
+    font-weight: 900;
+    font-variation-settings: 'wdth' 125;
+    letter-spacing: -0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(244, 241, 234, 0.16);
+    user-select: none;
+}
+
+.showroom__slide img {
+    filter: drop-shadow(0 40px 30px rgba(0, 0, 0, 0.55));
+}
+
+.showroom__slide::after {
+    background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.75) 0%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .showroom__slide.is-entering .showroom__word,
+    .showroom__slide:not([hidden]):first-child .showroom__word {
+        animation: word-in 1.1s var(--ease-out) both;
+    }
+
+    .showroom__slide.is-leaving .showroom__word {
+        animation: word-out 0.5s ease both;
+    }
+}
+
+@keyframes word-in {
+    from {
+        opacity: 0;
+        transform: translateX(6%);
+    }
+}
+
+@keyframes word-out {
+    to {
+        opacity: 0;
+    }
+}
+
+.showroom__plate {
+    background: rgba(29, 26, 23, 0.72);
+    border: 1px solid rgba(244, 241, 234, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 20px 40px -20px rgba(0, 0, 0, 0.7);
+}
+
+.showroom__plate .price {
+    font-size: 26px;
+}
+
+.showroom__count {
+    font-family: var(--font-mono);
+}
+
+.round-btn {
+    background: transparent;
+    border-color: rgba(244, 241, 234, 0.3);
+}
+
+.round-btn--dark {
     background: var(--signal);
-    transform: scale(1.5);
+    border-color: var(--signal);
+    color: #fff;
 }
 
-.cine__dots button:focus-visible {
-    border-radius: 50%;
+.hero-search {
+    border-radius: var(--radius-xl);
+    padding: var(--space-5);
+    box-shadow: 0 40px 70px -34px rgba(40, 20, 6, 0.5), var(--shadow-card);
 }
 
-.cine:not(.cine--live) .cine__dots {
-    display: none;
+.hero-search .btn {
+    height: var(--control-lg);
 }
 
-/* The right-hand caption makes room for the dots */
-.cine__caption--right {
-    right: calc(var(--space-5) + 40px);
+@media (max-width: 720px) {
+    .showroom__word {
+        bottom: 46%;
+        font-size: 26vw;
+    }
 }
 
-.cine__progress {
+/* ---- Ticker: an orange band of promises under the hero ---- */
+/* The band is tilted, so its corners poke out: the wrapper clips them */
+.ticker-wrap {
+    overflow: hidden;
+    margin-top: var(--space-6);
+    padding-block: var(--space-3);
+}
+
+.ticker {
+    overflow: hidden;
+    background: var(--signal);
+    color: var(--on-signal);
+    transform: rotate(-1.2deg);
+    margin-inline: -2%;
+    padding-block: 14px;
+}
+
+.ticker__track {
+    display: flex;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ticker__track li {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding-right: 28px;
+    font-size: clamp(16px, 1.6vw, 22px);
+    font-weight: 850;
+    font-variation-settings: 'wdth' 125;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.ticker__track li::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    background: currentColor;
+    transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ticker__track {
+        animation: ticker 38s linear infinite;
+    }
+
+    .ticker:hover .ticker__track {
+        animation-play-state: paused;
+    }
+}
+
+@keyframes ticker {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+
+/* ---- Home: numbered sections, like chapters in a brochure ---- */
+body[data-page='home'] main {
+    counter-reset: chapter;
+}
+
+body[data-page='home'] main h2.heading {
+    counter-increment: chapter;
+}
+
+body[data-page='home'] main h2.heading::before {
+    content: counter(chapter, decimal-leading-zero);
+    display: block;
+    margin-bottom: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--signal-ink);
+}
+
+.how h2.heading::before,
+.sell-band h2.heading::before {
+    color: #ff8a52 !important;
+}
+
+body[data-page='home'] .section--tight {
+    padding-block: var(--space-8);
+}
+
+.section-head {
+    align-items: end;
+    margin-bottom: var(--space-6);
+}
+
+/* Steps: giant outlined numbers */
+.how {
+    background:
+        radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--signal) 22%, transparent) 0%, transparent 60%),
+        #14120f;
+    color: #f4f1ea;
+}
+
+.how__num {
+    font-size: clamp(64px, 7vw, 104px);
+    font-weight: 900;
+    font-variation-settings: 'wdth' 125;
+    color: transparent;
+    -webkit-text-stroke: 1.5px #ff6a26;
+    margin-bottom: var(--space-2);
+}
+
+.how__steps li {
+    border-top-width: 2px;
+}
+
+/* ---- Car cards: no frame, a lift and an orange rule on hover ---- */
+.car-card {
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+    background: var(--surface);
+}
+
+.car-card::after {
+    content: '';
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 3px;
-    background: rgba(255, 255, 255, 0.12);
-}
-
-.cine__progress span {
-    display: block;
-    height: 100%;
-    width: 100%;
-    transform-origin: 0 50%;
-    transform: scaleX(var(--p, 0));
+    height: 4px;
     background: var(--signal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease-out);
 }
 
-.cine:not(.cine--live) .cine__progress {
-    display: none;
+.car-card:hover {
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-6px);
 }
 
-.cine__note {
-    position: absolute;
-    right: var(--space-4);
-    bottom: var(--space-3);
-    font-size: 11px;
-    color: rgba(244, 245, 247, 0.55);
+.car-card:hover::after {
+    transform: scaleX(1);
 }
 
-/* Phones: the film fills the top of the screen, captions sit underneath */
-@media (max-width: 720px) {
-    .cine__sticky {
-        height: calc(100svh - var(--header-h));
-        min-height: 0;
-    }
-
-    .cine__video,
-    .cine__poster {
-        height: 46%;
-    }
-
-    .cine__shade {
-        background: linear-gradient(0deg, #07080a 54%, rgba(7, 8, 10, 0) 70%);
-    }
-
-    .cine__caption,
-    .cine__caption--right,
-    .cine__caption--final {
-        left: var(--space-4);
-        right: var(--space-4);
-        top: 51%;
-        bottom: auto;
-        transform: none;
-        text-align: left;
-        align-items: flex-start;
-        max-width: none;
-        gap: var(--space-3);
-    }
-
-    .cine__caption p {
-        font-size: 15px;
-        line-height: 22px;
-    }
-
-    .cine--live .cine__caption.is-on {
-        transform: none;
-    }
-
-    .cine__dots {
-        top: auto;
-        bottom: 56%;
-        right: var(--space-2);
-        transform: none;
-    }
-
-    .cine__caption--final {
-        top: 49%;
-    }
-
-    .cine__caption--final .display-l {
-        font-size: 26px;
-    }
-
-    .cine:not(.cine--live) .cine__caption--intro {
-        top: 51%;
-    }
-
-    .cine:not(.cine--live) .cine__caption--final {
-        display: none;
-    }
-
-    .cine__note {
-        display: none;
-    }
+.car-card__title {
+    font-size: 22px;
+    line-height: 26px;
+    font-weight: 850;
+    font-variation-settings: 'wdth' 118;
+    letter-spacing: -0.02em;
 }
 
-/* ==========================================================================
-   Version switch: Standard or Cinematic homepage
-   ========================================================================== */
-
-.version-switch {
-    position: fixed;
-    z-index: 36;
-    left: 50%;
-    bottom: var(--space-4);
-    transform: translateX(-50%);
-    display: flex;
-    gap: 2px;
-    padding: 4px;
-    border-radius: var(--radius-pill);
-    background: rgba(14, 16, 19, 0.88);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+.car-card .price {
+    font-size: 28px;
+    line-height: 30px;
+    font-weight: 900;
+    font-variation-settings: 'wdth' 120;
+    letter-spacing: -0.03em;
 }
 
-.version-switch a {
-    height: 34px;
-    padding: 0 16px;
-    display: inline-flex;
-    align-items: center;
-    border-radius: var(--radius-pill);
-    color: #b7bcc4;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 650;
+/* Make tiles and type tiles: heavier labels */
+.make__name {
+    font-weight: 800;
+    font-variation-settings: 'wdth' 118;
 }
 
-.version-switch a:hover {
-    color: #ffffff;
+.type-tile__label strong {
+    font-size: 22px;
+    font-weight: 880;
+    font-variation-settings: 'wdth' 125;
+    letter-spacing: -0.02em;
 }
 
-.version-switch a[aria-current='page'] {
-    background: #f4f5f7;
-    color: #0e1013;
+.price,
+.stat {
+    font-variation-settings: 'wdth' 120;
 }
 
-.version-switch a:focus-visible {
-    border-radius: var(--radius-pill);
+/* Page titles on inner pages pick up the wide type too */
+.page-head .display-l,
+.page-head .heading {
+    letter-spacing: -0.035em;
 }
 
-/* Keep the compare tray clear of the switch */
-body:has(.version-switch) .compare-tray {
-    bottom: 72px;
+/* One accent colour: the blue tool tile becomes a neutral one */
+.tool--sea {
+    background: var(--surface);
+    color: var(--ink);
 }
 
-/* Skip intro: top right of the film, gone once the last chapter is reached */
-.cine__skip {
-    position: absolute;
-    z-index: 3;
-    top: var(--space-5);
-    right: var(--space-5);
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    height: 40px;
-    padding: 0 16px;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: var(--radius-pill);
-    background: rgba(10, 12, 14, 0.55);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    color: #f4f5f7;
-    font-size: 14px;
-    font-weight: 650;
-    cursor: pointer;
-    transition: background-color 0.2s ease, opacity 0.3s ease;
+.tool--sea .tool__icon {
+    background: var(--ink);
+    color: var(--paper);
 }
 
-.cine__skip:hover {
-    background: rgba(10, 12, 14, 0.8);
-}
-
-.cine__skip:focus-visible {
-    border-radius: var(--radius-pill);
-}
-
-.cine:not(.cine--live) .cine__skip,
-.cine.is-last .cine__skip {
-    opacity: 0;
-    pointer-events: none;
-    visibility: hidden;
-}
-
-#makes-title:focus {
-    outline: none;
-    box-shadow: none;
-}
-
-@media (max-width: 720px) {
-    .cine__skip {
-        top: var(--space-3);
-        right: var(--space-3);
-        height: 36px;
-        font-size: 13px;
-    }
+/* Car page: the title sits in a narrow panel, so it stays a size smaller */
+.buy-box .display-l {
+    font-size: clamp(28px, 2.6vw, 38px);
+    line-height: 1.02;
 }

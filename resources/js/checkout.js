@@ -1,7 +1,9 @@
-// Choose extras, sign in and pay (simulated, Stripe-style test cards),
-// then show the confirmation. Nothing leaves the browser.
+// Choose extras, sign in and pay with Stripe-style test cards, then show the
+// confirmation. Simulated in the browser, or sent to the backend's POST /sales.
 
+import { orderFromApi } from './account';
 import { currentUser } from './auth';
+import { connected, firstDetail, request } from './backend';
 import { validate, showError } from './forms';
 import { $, $$, carBySlug, data, escapeHtml, euro, store } from './lib';
 
@@ -150,6 +152,52 @@ function initPay() {
         button.setAttribute('aria-disabled', 'true');
         const label = button.innerHTML;
         button.textContent = 'Confirming payment';
+
+        if (connected()) {
+            const fail = (message) => {
+                button.classList.remove('is-loading');
+                button.removeAttribute('aria-disabled');
+                button.innerHTML = label;
+                $('[data-pay-error-text]', form).textContent = message;
+                errorBox.hidden = false;
+                errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            };
+            const field = (name) => form.elements[name].value.trim();
+            request('POST', 'sales', {
+                car: car.slug,
+                buyer: { first_name: field('first_name'), last_name: field('last_name'), email: field('email'), phone: field('phone') },
+                additions: chosen.map((a) => a.id),
+                payment: { card_number: digits, exp_month: mm, exp_year: 2000 + yy, cvc: cvc.value },
+            })
+                .then(
+                    (sale) => {
+                        // Paid: from here on nothing may show an error, so a surprise in the answer
+                        // still leads to the confirmation page.
+                        // The backend keeps the buyer's details on the sale, not on the account,
+                        // so this browser remembers the order for the account page too
+                        let order;
+                        try {
+                            order = { ...orderFromApi(sale), name: field('first_name') };
+                        } catch {
+                            order = { id: sale?.id, slug: car.slug, name: field('first_name'), email: field('email') };
+                        }
+                        store.set('orders', [order, ...store.get('orders', []).filter((o) => o.id !== order.id)]);
+                        store.set('lastOrder', order);
+                        store.remove('cart');
+                        window.location.href = data().routes.confirmed;
+                    },
+                    (e) => {
+                        const messages = {
+                            payment_declined: 'Your card was declined and nothing was charged. Try another card or contact your bank.',
+                            car_unavailable: 'Someone has just reserved or bought this car, so it can no longer be paid for. Nothing was charged.',
+                            addition_not_offered: 'One of the extras you chose is no longer offered on this car. Go back a step and choose again.',
+                            car_not_found: 'This car is no longer listed. Nothing was charged.',
+                        };
+                        fail(messages[e.code] || firstDetail(e));
+                    },
+                );
+            return;
+        }
 
         setTimeout(() => {
             if (digits === DECLINED) {

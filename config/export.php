@@ -25,7 +25,6 @@ return [
 
     'paths' => array_merge([
         '/',
-        'cinematic',
         'cars',
         'compare',
         'order-confirmed',

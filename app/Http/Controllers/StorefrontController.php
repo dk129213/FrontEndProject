@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\Catalog;
+use chillerlan\QRCode\Data\QRMatrix;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
 use Illuminate\Contracts\View\View;
@@ -11,27 +12,21 @@ class StorefrontController extends Controller
 {
     public function home(): View
     {
-        return view('storefront.home', $this->homeData() + ['cinematic' => false]);
-    }
-
-    /** Second homepage: the car film plays chapter by chapter as you scroll. */
-    public function cinematic(): View
-    {
-        return view('storefront.home', $this->homeData() + ['cinematic' => true]);
+        return view('storefront.home', $this->homeData());
     }
 
     private function homeData(): array
     {
         $stock = Catalog::forSale();
 
-        $featured = Catalog::car('skoda-kodiaq-2026');
+        $featured = Catalog::find('skoda-kodiaq-2026') ?? $stock->first();
 
         return [
             'featured' => $featured,
             // The hero turntable: one car on stage at a time
             'showroom' => collect(['skoda-kodiaq-2026', 'tesla-model-3-2022', 'volkswagen-golf-2022', 'toyota-rav4-hybrid-2021'])
-                ->map(fn ($slug) => Catalog::car($slug))
-                ->filter(fn ($car) => $car['cutout'])
+                ->map(fn ($slug) => Catalog::find($slug))
+                ->filter(fn ($car) => $car && $car['cutout'])
                 ->values(),
             'makes' => $stock->groupBy('brand')->map->count()->sortKeys(),
             'latest' => $stock->where('slug', '!=', $featured['slug'])->where('status', 'available')->take(6),
@@ -123,14 +118,14 @@ class StorefrontController extends Controller
             'svgUseFillAttributes' => true,
             'moduleValues' => [
                 // dark modules use the ink colour, light modules stay transparent
-                \chillerlan\QRCode\Data\QRMatrix::M_DATA_DARK => '#16181b',
-                \chillerlan\QRCode\Data\QRMatrix::M_FINDER_DARK => '#16181b',
-                \chillerlan\QRCode\Data\QRMatrix::M_FINDER_DOT => '#16181b',
-                \chillerlan\QRCode\Data\QRMatrix::M_ALIGNMENT_DARK => '#16181b',
-                \chillerlan\QRCode\Data\QRMatrix::M_TIMING_DARK => '#16181b',
-                \chillerlan\QRCode\Data\QRMatrix::M_FORMAT_DARK => '#16181b',
-                \chillerlan\QRCode\Data\QRMatrix::M_VERSION_DARK => '#16181b',
-                \chillerlan\QRCode\Data\QRMatrix::M_QUIETZONE_DARK => '#16181b',
+                QRMatrix::M_DATA_DARK => '#16181b',
+                QRMatrix::M_FINDER_DARK => '#16181b',
+                QRMatrix::M_FINDER_DOT => '#16181b',
+                QRMatrix::M_ALIGNMENT_DARK => '#16181b',
+                QRMatrix::M_TIMING_DARK => '#16181b',
+                QRMatrix::M_FORMAT_DARK => '#16181b',
+                QRMatrix::M_VERSION_DARK => '#16181b',
+                QRMatrix::M_QUIETZONE_DARK => '#16181b',
             ],
         ])))->render($target);
 

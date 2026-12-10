@@ -1,6 +1,9 @@
 // Sales team and admin screens: search and filter tables, change statuses
-// and roles, add a car with a live shop preview. Changes stay in this browser.
+// and roles, add a car with a live shop preview. Changes stay in this browser,
+// or with the backend connected, go to its API (backoffice-live.js).
 
+import { connected } from './backend';
+import { initBackofficeLive } from './backoffice-live';
 import { validate } from './forms';
 import { $, $$, carBySlug, data, escapeHtml, euro, store, toast } from './lib';
 
@@ -117,7 +120,7 @@ function initSalesRows() {
     });
 }
 
-function initCarForm() {
+function initCarForm(simulated = true) {
     const form = $('[data-car-form]');
     if (!form) return;
     const el = (name) => form.elements[name];
@@ -175,6 +178,7 @@ function initCarForm() {
             });
     });
 
+    if (!simulated) return;
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         if (!validate(form)) return;
@@ -203,8 +207,15 @@ function initCarForm() {
     });
 }
 
-export function initBackoffice() {
-    if (document.body.dataset.page !== 'backoffice') return;
+export async function initBackoffice() {
+    // Only once the login check passed (it redirects otherwise)
+    if (document.body.dataset.page !== 'backoffice' || !document.body.classList.contains('auth-ok')) return;
+    if (connected()) {
+        initCarForm(false);
+        await initBackofficeLive();
+        initTables();
+        return;
+    }
     addedCarRows();
     initSalesRows();
     initTables();

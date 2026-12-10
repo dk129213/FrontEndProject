@@ -7,7 +7,7 @@
                     <p class="body-l muted prose">Tell us about your car and we will call you back with an offer, usually the same day. You can also trade it in against one from our lot.</p>
                 </div>
 
-                <form class="card-form" novalidate data-validate data-reset-on-success data-success="Thanks. We have your details and will call you with an offer today.">
+                <form class="card-form" novalidate data-validate data-enquiry="sell" data-reset-on-success data-success="Thanks. We have your details and will call you with an offer today.">
                     <h2 class="title">Your car</h2>
                     <div class="form-grid">
                         <div class="field">

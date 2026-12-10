@@ -1,0 +1,112 @@
+# The whole Riva Motors site on your computer: the database, the backend team's API and this frontend.
+#
+#   docker compose up --build      then open http://localhost:8000
+#
+# Only the frontend gets a port on your computer. The backend has none: the browser reaches its API
+# through the frontend (/backend/api/v1/...). Its code is pulled from GitHub while its image is built
+# (docker/backend/Dockerfile), so it never ends up in this repository.
+# Settings come from .env (see .env.example): RIVA_DEMO_PASSWORD is required.
+name: riva
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: car_dealership
+      MYSQL_USER: riva
+      MYSQL_PASSWORD: ${RIVA_DB_PASSWORD:-riva-local}
+      MYSQL_ROOT_PASSWORD: ${RIVA_DB_PASSWORD:-riva-local}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -uriva -p"$$MYSQL_PASSWORD" --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  backend:
+    build:
+      context: docker/backend
+      args:
+        BACKEND_REPO: ${BACKEND_REPO:-https://github.com/dk129213/Backend.git}
+        BACKEND_REF: ${BACKEND_REF:-main}
+    environment:
+      APP_ENV: production
+      # Several requests at once: the frontend reads the car details in parallel
+      PHP_CLI_SERVER_WORKERS: 8
+      APP_DEBUG: 'false'
+      # Links in the API's answers: uploaded photos go through the frontend, sample photos are the frontend's
+      APP_URL: http://localhost:${RIVA_PORT:-8000}/backend
+      PUBLIC_LINK_BASE_URL: http://localhost:${RIVA_PORT:-8000}
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: car_dealership
+      DB_USERNAME: riva
+      DB_PASSWORD: ${RIVA_DB_PASSWORD:-riva-local}
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      # The first admin, made with the backend's own "dealership:admin" command
+      RIVA_ADMIN_EMAIL: ${RIVA_ADMIN_EMAIL:-admin@rivamotors.example}
+      RIVA_ADMIN_NAME: ${RIVA_ADMIN_NAME:-Petra Kovač}
+      RIVA_ADMIN_PASSWORD: ${RIVA_DEMO_PASSWORD:?Set RIVA_DEMO_PASSWORD in .env (at least 12 characters)}
+    volumes:
+      - backend-uploads:/app/public/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'php', '-r', 'exit(@file_get_contents("http://127.0.0.1:8000/up") === false ? 1 : 0);']
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  # Fills an empty backend with the site's sample cars, photos, extras, staff and customers,
+  # through the backend's own API. Does nothing once the backend has cars.
+  seed:
+    image: riva-frontend
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    command: ['php', 'artisan', 'riva:seed-backend']
+    environment:
+      APP_KEY: ${APP_KEY:?Set APP_KEY in .env (php artisan key:generate)}
+      RIVA_API_URL: http://backend:8000/api/v1
+      RIVA_ADMIN_EMAIL: ${RIVA_ADMIN_EMAIL:-admin@rivamotors.example}
+      RIVA_DEMO_PASSWORD: ${RIVA_DEMO_PASSWORD}
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: 'no'
+
+  frontend:
+    image: riva-frontend
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    environment:
+      APP_KEY: ${APP_KEY:?Set APP_KEY in .env (php artisan key:generate)}
+      APP_ENV: local
+      APP_DEBUG: 'true'
+      APP_URL: http://localhost:${RIVA_PORT:-8000}
+      RIVA_API_URL: http://backend:8000/api/v1
+      PHP_CLI_SERVER_WORKERS: 8
+      # Emails (receipts, "Sell your car" requests, car questions): from .env, never written here
+      MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Riva Motors}
+      RIVA_INBOX: ${RIVA_INBOX:-}
+    ports:
+      - '${RIVA_PORT:-8000}:8000'
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:
+  backend-uploads:

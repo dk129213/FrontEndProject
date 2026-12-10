@@ -1,6 +1,8 @@
-// Simulated login. The site is static, so accounts live in the browser.
-// Demo accounts match resources/data/backoffice.php (users 1, 2 and 4).
+// Login. On the static site it is simulated and accounts live in the browser
+// (demo accounts match resources/data/backoffice.php, users 1, 2 and 4).
+// With the backend connected (backend.js) it logs in through the API and keeps its token.
 
+import { ApiError, connected, firstDetail, request, userFromApi } from './backend';
 import { $, $$, data, store, toast } from './lib';
 
 export const DEMO_PASSWORD = 'riva-demo';
@@ -14,20 +16,34 @@ const DEMO_USERS = {
 const ROLE_LABELS = { admin: 'Admin', salesman: 'Sales team', customer: 'Customer' };
 
 export function currentUser() {
+    // A simulated login from the static site is no login on the backend
+    if (connected() && !store.get('token')) return null;
     return store.get('user');
 }
 
 export function initials(user) {
-    return (user.first_name[0] + user.last_name[0]).toUpperCase();
+    return ((user.first_name || '?')[0] + (user.last_name || ' ')[0]).trim().toUpperCase();
 }
 
-function signIn(user) {
+function signIn(user, token) {
     store.set('user', user);
+    if (token) store.set('token', token);
 }
 
-export function signOut() {
+export async function signOut() {
+    if (connected() && store.get('token')) {
+        await request('POST', 'logout').catch(() => {});
+        store.remove('token');
+        store.remove('favourites');
+    }
     store.remove('user');
     window.location.href = data().routes.home;
+}
+
+function showLoginError(form, message) {
+    const error = $('[data-login-error]', form);
+    error.textContent = message;
+    error.hidden = false;
 }
 
 function homeFor(user) {
@@ -71,6 +87,21 @@ function wireLoginForms() {
                 error.hidden = false;
                 return;
             }
+            if (connected()) {
+                const button = $('button[type="submit"]', form);
+                button.classList.add('is-loading');
+                request('POST', 'login', { email: email.trim(), password })
+                    .then(({ token, user }) => {
+                        signIn(userFromApi(user), token);
+                        afterLogin(userFromApi(user), form);
+                    })
+                    .catch((e) => {
+                        button.classList.remove('is-loading');
+                        showLoginError(form, e.status === 401 ? 'That email and password do not match. Check for typos and try again.' : e.message);
+                        form.elements.password.focus();
+                    });
+                return;
+            }
             const user = findAccount(email, password);
             if (!user) {
                 error.textContent = 'That email and password do not match. Check for typos, or use a demo account below.';
@@ -84,6 +115,13 @@ function wireLoginForms() {
     });
 
     $$('[data-demo-login]').forEach((button) => {
+        // The demo accounts only exist in the simulation; the backend has its own accounts
+        if (connected()) {
+            const box = button.closest('.demo-accounts') || button;
+            box.hidden = true;
+            if (box.previousElementSibling?.classList.contains('divider')) box.previousElementSibling.hidden = true;
+            return;
+        }
         button.addEventListener('click', () => {
             const user = DEMO_USERS[button.dataset.demoLogin];
             signIn(user);
@@ -95,20 +133,40 @@ function wireLoginForms() {
 function wireRegister() {
     const form = $('[data-register-form]');
     if (!form) return;
+    const emailTaken = () => {
+        const field = form.elements.email.closest('.field');
+        field.classList.add('has-error');
+        let msg = field.querySelector('.field-error');
+        if (!msg) {
+            msg = document.createElement('p');
+            msg.className = 'field-error';
+            field.append(msg);
+        }
+        msg.textContent = 'An account with this email already exists. Log in instead.';
+    };
+    if (connected()) {
+        const note = form.parentElement.querySelector(':scope > .caption');
+        if (note) note.textContent = 'Your account is kept by Riva Motors, so you can log in on any device.';
+    }
     form.addEventListener('riva:valid', () => {
+        if (connected()) {
+            const body = Object.fromEntries(['first_name', 'last_name', 'email', 'phone', 'password'].map((k) => [k, form.elements[k].value.trim()]));
+            request('POST', 'register', body)
+                .then(({ token, user }) => {
+                    signIn(userFromApi(user), token);
+                    afterLogin(userFromApi(user), null);
+                })
+                .catch((e) => {
+                    if (e.code === 'email_taken') emailTaken();
+                    else toast(e instanceof ApiError ? firstDetail(e) : 'Something went wrong. Try again.');
+                });
+            return;
+        }
         const email = form.elements.email.value.trim().toLowerCase();
         const accounts = store.get('accounts', []);
         const taken = accounts.some((a) => a.email === email) || Object.values(DEMO_USERS).some((u) => u.email === email);
         if (taken) {
-            const field = form.elements.email.closest('.field');
-            field.classList.add('has-error');
-            let msg = field.querySelector('.field-error');
-            if (!msg) {
-                msg = document.createElement('p');
-                msg.className = 'field-error';
-                field.append(msg);
-            }
-            msg.textContent = 'An account with this email already exists. Log in instead.';
+            emailTaken();
             return;
         }
         const account = {

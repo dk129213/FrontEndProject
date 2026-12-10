@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\BackendProxyController;
 use App\Http\Controllers\BackofficeController;
+use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,7 +14,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::controller(StorefrontController::class)->group(function () {
     Route::get('/', 'home')->name('home');
-    Route::get('/cinematic', 'cinematic')->name('cinematic');
     Route::get('/cars', 'inventory')->name('cars.index');
     Route::get('/cars/{slug}', 'show')->name('cars.show');
     Route::get('/compare', 'compare')->name('compare');
@@ -40,4 +41,16 @@ Route::controller(BackofficeController::class)->group(function () {
     Route::get('/admin/sales', 'adminSales')->name('admin.sales');
     Route::get('/admin/users', 'adminUsers')->name('admin.users');
     Route::get('/admin/extras', 'adminExtras')->name('admin.extras');
+});
+
+/*
+| The backend team's API, reached through this site (see BackendProxyController).
+| Not part of the static export: GitHub Pages has no backend.
+*/
+// "Sell your car" requests and car questions, emailed to the dealership (5 a minute per visitor)
+Route::post('/enquiries', [EnquiryController::class, 'store'])->middleware('throttle:5,1');
+
+Route::controller(BackendProxyController::class)->group(function () {
+    Route::match(['GET', 'POST'], '/backend/api/v1/{path}', 'api')->where('path', '[A-Za-z0-9._/-]+');
+    Route::get('/backend/uploads/{file}', 'upload')->where('file', '[A-Za-z0-9._-]+');
 });

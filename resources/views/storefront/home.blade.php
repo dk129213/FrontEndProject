@@ -1,24 +1,20 @@
 @php($dealer = config('riva.dealer'))
-<x-layouts.app page="home" :title="$cinematic ? 'Cinematic' : null">
+<x-layouts.app page="home">
 
-    <x-version-switch :cinematic="$cinematic" />
-
-    @if ($cinematic)
-        @include('storefront.partials.cinematic')
-    @else
     {{-- Hero: the showroom turntable, one car on stage at a time --}}
     <section class="showroom" aria-labelledby="hero-title">
         <div class="container">
             <div class="showroom__stage" data-showroom>
                 <div class="showroom__copy">
                     <span class="lane" aria-hidden="true"></span>
-                    <h1 class="display-xl" id="hero-title">Find your next car.<br> Drive it home.</h1>
+                    <h1 class="display-xl" id="hero-title">Find your next car. <em>Drive it home.</em></h1>
                     <p class="body-l muted">Hand-picked used and new cars, inspected and priced up front. Reserve online in minutes.</p>
                 </div>
 
                 <div class="showroom__cars" aria-live="polite">
                     @foreach ($showroom as $car)
                         <figure class="showroom__slide" data-slide @if (! $loop->first) hidden @endif>
+                            <span class="showroom__word" aria-hidden="true">{{ $car['brand'] }}</span>
                             <img src="{{ $car['cutout'] }}" alt="{{ $car['title'] }} in {{ $car['colour'] }}" width="1400" height="800" @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif>
                         </figure>
                     @endforeach
@@ -50,13 +46,26 @@
             <x-hero-search :makes="$makes" :bodies="$bodies" :count="$stockCount" />
         </div>
     </section>
-    @endif
+
+    {{-- Ticker: what every car comes with, on a loop --}}
+    @php($promises = ['Inspected before it is listed', '12-month warranty', 'Prices include VAT', 'Reserve online in minutes', 'Trade-in taken off the price', 'Monthly payments on every car'])
+    <div class="ticker-wrap">
+    <div class="ticker" aria-label="What every car comes with">
+        <ul class="ticker__track">
+            @foreach ([1, 2] as $copy)
+                @foreach ($promises as $promise)
+                    <li @if ($copy === 2) aria-hidden="true" @endif>{{ $promise }}</li>
+                @endforeach
+            @endforeach
+        </ul>
+    </div>
+    </div>
 
     {{-- Shop by make --}}
     <section class="section--tight" aria-labelledby="makes-title">
         <div class="container">
             <div class="section-head">
-                <h2 class="heading" id="makes-title" tabindex="-1">Shop by make</h2>
+                <h2 class="heading" id="makes-title">Shop by make</h2>
             </div>
             <ul class="makes">
                 @foreach ($makes as $brand => $count)
@@ -141,7 +150,7 @@
         <div class="container why">
             <div class="why__intro" data-reveal>
                 <h2 class="heading" id="why-title">Every car is one we would sell to our own family</h2>
-                <x-car-stage :car="\App\Support\Catalog::car('toyota-rav4-hybrid-2021')" size="wide" />
+                <x-car-stage :car="\App\Support\Catalog::find('toyota-rav4-hybrid-2021') ?? $featured" size="wide" />
             </div>
             <ul class="why__list">
                 <li data-reveal>
@@ -198,7 +207,7 @@
                     <p class="body-l">Tell us what you drive and we will call you back with a fair offer, usually the same day. No obligation.</p>
                     <div><a class="btn btn--primary btn--lg" href="{{ page('sell') }}">Get an offer</a></div>
                 </div>
-                @php($sellCar = \App\Support\Catalog::car('volkswagen-golf-2022'))
+                @php($sellCar = \App\Support\Catalog::find('volkswagen-golf-2022') ?? $featured)
                 @if ($sellCar['cutout'])
                     <img class="sell-band__car" src="{{ $sellCar['cutout'] }}" alt="" loading="lazy" width="1400" height="800">
                 @endif

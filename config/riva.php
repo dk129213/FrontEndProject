@@ -15,6 +15,15 @@ return [
     */
     'public_url' => env('PUBLIC_URL') ?: 'https://dk129213.github.io/FrontEndProject',
 
+    /*
+    | Address of the backend team's API as this server reaches it, for example
+    | http://backend:8000/api/v1 inside Docker (compose.yaml sets it). Empty:
+    | the site runs on its sample data, as the GitHub Pages copy does. Set:
+    | cars and extras come from the backend, and the browser calls it through
+    | this site at /backend/api/v1 (resources/js/backend.js).
+    */
+    'api_url' => rtrim((string) env('RIVA_API_URL', ''), '/'),
+
     'dealer' => [
         'name' => 'Riva Motors',
         'city' => 'Dubrovnik',
@@ -30,5 +39,8 @@ return [
     ],
 
     'vat_rate' => 25,
+
+    // Where "Sell your car" requests, car questions and copies of orders are emailed
+    'inbox' => env('RIVA_INBOX') ?: env('MAIL_FROM_ADDRESS'),
 
 ];

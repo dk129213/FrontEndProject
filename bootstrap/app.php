@@ -13,7 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // The backend API checks its own Bearer tokens; the proxy has no forms to protect
+        $middleware->preventRequestForgery(except: ['backend/*', 'enquiries']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

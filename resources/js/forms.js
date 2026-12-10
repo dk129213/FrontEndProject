@@ -1,7 +1,7 @@
 // Inline validation before anything is "sent". Messages come from
 // data-error on each field; the form gets a riva:valid event when clean.
 
-import { $$, toast } from './lib';
+import { $, $$, data, toast } from './lib';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -56,12 +56,49 @@ export function validate(form, extra = () => ({})) {
     return !first;
 }
 
+const succeeded = (form) => {
+    toast(form.dataset.success);
+    if (form.hasAttribute('data-reset-on-success')) form.reset();
+};
+
+/** "Sell your car" and car questions: emailed to the dealership by the server. */
+async function sendEnquiry(form) {
+    const button = $('button[type="submit"]', form);
+    if (button.classList.contains('is-loading')) return;
+    button.classList.add('is-loading');
+    const body = { type: form.dataset.enquiry, ...Object.fromEntries(new FormData(form)) };
+    if (form.dataset.car) body.car = form.dataset.car;
+    try {
+        const response = await fetch(data().mail, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(body),
+        });
+        if (response.ok) {
+            succeeded(form);
+        } else if (response.status === 429) {
+            toast('You have sent a few messages already. Please wait a minute and try again.');
+        } else {
+            const json = await response.json().catch(() => null);
+            toast(json?.error?.message || 'Your message could not be sent just now. Please try again.');
+        }
+    } catch {
+        toast('The server could not be reached. Check your connection and try again.');
+    } finally {
+        button.classList.remove('is-loading');
+    }
+}
+
 export function initForms() {
     $$('form[data-validate], form[data-register-form]').forEach((form) => {
         form.addEventListener('submit', (event) => {
             event.preventDefault();
             if (!validate(form)) return;
             form.dispatchEvent(new CustomEvent('riva:valid'));
+            if (form.dataset.enquiry && data().mail) {
+                sendEnquiry(form);
+                return;
+            }
             if (form.dataset.success) {
                 toast(form.dataset.success);
                 if (form.hasAttribute('data-reset-on-success')) form.reset();

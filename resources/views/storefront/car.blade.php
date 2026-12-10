@@ -201,7 +201,7 @@
             <section class="panel stack" id="ask" aria-labelledby="ask-title">
                 <h2 class="title" id="ask-title">Ask about this car</h2>
                 <p class="muted">{{ $car['salesman']['first_name'] ?? 'Our team' }} usually replies within two working hours.</p>
-                <form class="stack" novalidate data-validate data-success="Thanks. {{ $car['salesman']['first_name'] ?? 'We' }} will call you back about the {{ $car['name'] }}.">
+                <form class="stack" novalidate data-validate data-enquiry="question" data-car="{{ $car['slug'] }}" data-success="Thanks. {{ $car['salesman']['first_name'] ?? 'We' }} will call you back about the {{ $car['name'] }}.">
                     <div class="field">
                         <label for="q-name">Your name</label>
                         <input class="input" id="q-name" name="name" autocomplete="name" required data-error="Enter your name so we know who to ask for.">

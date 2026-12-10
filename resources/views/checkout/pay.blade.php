@@ -39,7 +39,7 @@
                 </section>
 
                 {{-- Shown when a customer is logged in --}}
-                <form class="card-form" novalidate data-pay-form data-pay-car="{{ $car['slug'] }}" hidden aria-labelledby="pay-title">
+                <form class="card-form" method="post" novalidate data-pay-form data-pay-car="{{ $car['slug'] }}" hidden aria-labelledby="pay-title">
                     <div class="row" style="justify-content: space-between">
                         <h2 class="title" id="pay-title">Your details</h2>
                         <span class="caption" data-pay-user></span>

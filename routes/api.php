@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\CarController;
 use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\SaleController;
 use App\Support\ApiFormat;
+use App\Support\Backend;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -12,6 +14,15 @@ use Illuminate\Support\Facades\Route;
 | has the same URLs as the PHP server. Filtering with query parameters and
 | POST requests need the PHP server (php artisan serve).
 */
+
+// With the real backend connected (Docker), this sample API steps aside: its addresses
+// lead to the backend's own API, so a sale can never be "accepted" without being saved.
+if (Backend::enabled()) {
+    Route::any('v1/{path}', fn (Request $request, string $path) => redirect(
+        url('backend/api/v1/'.$path).($request->getQueryString() ? '?'.$request->getQueryString() : ''),
+        308,
+    ))->where('path', '.*');
+}
 
 Route::prefix('v1')->name('api.')->group(function () {
     Route::get('index.json', [CatalogController::class, 'index'])->name('index');

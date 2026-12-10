@@ -1,7 +1,7 @@
 <x-layouts.app title="Log in" page="login" :footer="false">
     <div class="auth">
         <div class="auth__media">
-            @php($loginCar = \App\Support\Catalog::car('tesla-model-3-2022'))
+            @php($loginCar = \App\Support\Catalog::find('tesla-model-3-2022') ?? \App\Support\Catalog::cars()->firstWhere('cutout', '!=', null) ?? \App\Support\Catalog::cars()->first())
             <img class="auth__car" src="{{ $loginCar['cutout'] ?? $loginCar['image'] }}" alt="" width="1400" height="800">
             <div class="stack" style="--stack: var(--space-3)">
                 <span class="lane" aria-hidden="true"></span>

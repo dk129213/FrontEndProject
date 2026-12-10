@@ -1,0 +1,372 @@
+// Sales team and admin screens with the backend connected: sales, users and
+// extras come from the API, actions call it, and a new car is published to it.
+// The car tables themselves are drawn by the server from the backend's stock.
+
+import { orderFromApi } from './account';
+import { firstDetail, request as api, roleFromApi, roleToApi } from './backend';
+import { currentUser, initials } from './auth';
+import { showError, validate } from './forms';
+import { $, $$, carBySlug, data, escapeHtml, euro, store, toast } from './lib';
+
+const TONES = {
+    available: 'success', reserved: 'warning', paid: 'success', pending: 'warning', failed: 'danger',
+    completed: 'success', requested: 'sea', active: 'success',
+};
+const ROLE_LABELS = { customer: 'Customer', salesman: 'Sales team', admin: 'Admin' };
+
+const admin = () => document.body.dataset.area === 'admin';
+// An admin visiting the sales area sees every car, as they own none themselves
+const seesAll = () => admin() || currentUser()?.role === 'admin';
+
+function badge(status, label) {
+    status = String(status || 'unknown');
+    const tone = TONES[status];
+    return `<span class="badge${tone ? ' badge--' + tone : ''}">${escapeHtml(label || status[0].toUpperCase() + status.slice(1))}</span>`;
+}
+
+function setBadge(el, status, label) {
+    el.outerHTML = badge(status, label);
+}
+
+/** Only the logged-in salesperson's cars in the sales area. */
+function myCarsOnly(rows) {
+    if (seesAll()) return rows;
+    const me = String(currentUser().id);
+    return rows.filter((row) => {
+        if (row.dataset.salesmanId === me) return true;
+        row.remove();
+        return false;
+    });
+}
+
+function chipCounts(rows, key) {
+    $$('[data-status-chip]').forEach((chip) => {
+        const value = chip.dataset.statusChip;
+        const count = chip.querySelector('.count');
+        if (count) count.textContent = value ? rows.filter((r) => key(r) === value).length : rows.length;
+    });
+}
+
+async function loadSales() {
+    try {
+        return (await api('GET', 'sales.json')).map(orderFromApi);
+    } catch (e) {
+        toast(e.message);
+        return [];
+    }
+}
+
+// ---------------------------------------------------------------- dashboard
+
+async function dashboard() {
+    const tiles = $$('[data-stat]');
+    if (!tiles.length) return;
+    const me = currentUser().id;
+    const cars = data().cars.filter((c) => seesAll() || c.salesmanId === me);
+    myCarsOnly($$('[data-dash-car]')).forEach((row, i) => i >= 5 && row.remove());
+
+    const sales = await loadSales();
+    const paid = (list) => list.filter((s) => s.payment === 'paid' && s.status !== 'cancelled').reduce((sum, s) => sum + s.total, 0);
+    // The admin's tile is this quarter's revenue
+    const now = new Date();
+    const quarterStart = new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3, 1);
+    const thisQuarter = sales.filter((s) => new Date(s.requestedAt) >= quarterStart);
+    const values = admin()
+        ? [
+              cars.filter((c) => c.status === 'available').length,
+              cars.filter((c) => c.status === 'reserved').length,
+              euro(paid(thisQuarter)),
+              await api('GET', 'users.json').then((users) => users.filter((u) => roleFromApi(u.role) === 'customer').length).catch(() => '?'),
+          ]
+        : [
+              cars.filter((c) => c.status === 'available').length,
+              cars.filter((c) => c.status === 'reserved').length,
+              sales.filter((s) => s.status === 'requested').length,
+              euro(paid(sales)),
+          ];
+    tiles.forEach((tile, i) => (tile.textContent = values[i]));
+
+    const body = $('[data-dash-sales]');
+    body.innerHTML = sales.length
+        ? sales
+              .slice(0, 5)
+              .map((s) => `<tr>
+                <td class="nowrap"><span class="mono">${s.id}</span><br><span class="caption">${escapeHtml(s.buyer)}</span></td>
+                <td>${escapeHtml(carBySlug(s.slug)?.name || s.slug)}</td>
+                <td class="right num nowrap" style="font-weight: 700">${euro(s.total)}</td>
+                <td>${badge(s.payment)}</td></tr>`)
+              .join('')
+        : '<tr><td colspan="4" class="muted">No sales yet. They appear here as soon as a customer pays.</td></tr>';
+}
+
+// ---------------------------------------------------------------- cars
+
+function cars() {
+    const table = $('[data-cars-table]');
+    if (!table) return;
+    const rows = myCarsOnly($$('[data-row]', table));
+    chipCounts(rows, (r) => r.dataset.status);
+    // The API has no way to set a status directly: it follows the car's sales
+    $$('[data-status-select]', table).forEach((select) => {
+        select.disabled = true;
+        select.title = 'The status follows the sale: paying reserves the car, completing the sale marks it sold.';
+    });
+    const note = document.createElement('p');
+    note.className = 'caption';
+    note.textContent = 'Statuses follow the sales: a payment reserves the car, completing the sale marks it sold and cancelling makes it available again.';
+    table.closest('.table-wrap').before(note);
+}
+
+// ---------------------------------------------------------------- sales
+
+async function sales() {
+    const body = $('[data-sales-body]');
+    if (!body) return;
+    const caption = body.closest('.table-wrap').nextElementSibling;
+    if (caption) caption.textContent = 'Complete a sale when the buyer collects the car, or cancel it to put the car back on sale.';
+
+    const render = async () => {
+        const list = await loadSales();
+        if (!list.length) {
+            body.innerHTML = `<tr><td colspan="${admin() ? 8 : 7}" class="muted">No sales yet. They appear here as soon as a customer pays.</td></tr>`;
+            return;
+        }
+        body.innerHTML = list
+            .map((o) => {
+                const car = carBySlug(o.slug);
+                const actions =
+                    o.status === 'requested'
+                        ? `<span class="row" style="--row: 6px; margin-top: 6px; flex-wrap: nowrap">
+                            <button type="button" class="btn btn--secondary btn--sm" data-sale-action="complete" data-sale="${o.id}">Complete</button>
+                            <button type="button" class="btn btn--ghost btn--sm" data-sale-action="cancel" data-sale="${o.id}">Cancel</button>
+                          </span>`
+                        : '';
+                return `<tr>
+                    <td class="nowrap"><span class="mono">${o.id}</span><br><span class="caption">${escapeHtml(o.date)}</span></td>
+                    <td><div class="cell-car" style="min-width: 200px">
+                        <img src="${car?.image || ''}" alt="" loading="lazy" width="144" height="90">
+                        <span><strong>${escapeHtml(car?.name || o.slug)}</strong><span class="caption">${euro(o.basePrice)}</span></span>
+                    </div></td>
+                    <td class="nowrap">${escapeHtml(o.buyer)}<br><span class="caption">${escapeHtml(o.phone)}</span></td>
+                    <td>${o.extras.length ? escapeHtml(o.extras.join(', ')) : 'None'}</td>
+                    ${admin() ? `<td class="nowrap">${escapeHtml(o.salesperson || 'Unassigned')}</td>` : ''}
+                    <td class="right num nowrap" style="font-weight: 700">${euro(o.total)}</td>
+                    <td>${badge(o.status)}${actions}</td>
+                    <td>${badge(o.payment)}<br><span class="mono caption">${escapeHtml(o.ref || '')}</span></td>
+                </tr>`;
+            })
+            .join('');
+    };
+
+    body.addEventListener('click', async (event) => {
+        const button = event.target.closest('[data-sale-action]');
+        if (!button) return;
+        const { saleAction, sale } = button.dataset;
+        if (saleAction === 'cancel' && !window.confirm(`Cancel order ${sale}? The car goes back on sale.`)) return;
+        button.classList.add('is-loading');
+        try {
+            await api('POST', `sales/${sale}/${saleAction}`);
+            toast(saleAction === 'complete' ? `Order ${sale} is completed and the car is sold` : `Order ${sale} is cancelled and the car is back on sale`);
+            await render();
+        } catch (e) {
+            button.classList.remove('is-loading');
+            toast(e.message);
+        }
+    });
+    await render();
+}
+
+// ---------------------------------------------------------------- users
+
+async function users() {
+    const select = $('[data-role-select]') || $('#user-search');
+    if (!select || !$('#user-search')) return;
+    const body = $('[data-table-body]');
+    let list;
+    try {
+        list = await api('GET', 'users.json');
+    } catch (e) {
+        toast(e.message);
+        return;
+    }
+    const me = currentUser().id;
+    body.innerHTML = list
+        .map((u) => {
+            const role = roleFromApi(u.role);
+            const name = `${u.first_name} ${u.last_name}`;
+            const options = Object.entries(ROLE_LABELS)
+                .map(([key, label]) => `<option value="${key}"${key === role ? ' selected' : ''}>${label}</option>`)
+                .join('');
+            return `<tr data-row data-status="${role}" data-search="${escapeHtml((name + ' ' + u.email).toLowerCase())}">
+                <td><div class="row" style="--row: var(--space-3); flex-wrap: nowrap">
+                    <span class="avatar" aria-hidden="true">${escapeHtml(initials(u))}</span><strong class="nowrap">${escapeHtml(name)}</strong>
+                </div></td>
+                <td>${escapeHtml(u.email)}</td>
+                <td class="nowrap num">${escapeHtml(u.phone || '')}</td>
+                <td class="nowrap">${new Date(u.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                <td>
+                    <label class="sr-only" for="role-${u.id}">Role of ${escapeHtml(name)}</label>
+                    <select class="select" id="role-${u.id}" style="height: var(--control-sm); width: 150px; font-size: 13px"
+                        data-user-id="${u.id}" data-user-name="${escapeHtml(name)}"${u.id === me ? ' disabled title="You cannot change your own role"' : ''}>${options}</select>
+                </td>
+            </tr>`;
+        })
+        .join('');
+    const rows = $$('[data-row]', body);
+    chipCounts(rows, (r) => r.dataset.status);
+
+    body.addEventListener('change', async (event) => {
+        const box = event.target.closest('[data-user-id]');
+        if (!box) return;
+        const row = box.closest('tr');
+        const before = row.dataset.status;
+        try {
+            await api('POST', `users/${box.dataset.userId}/role`, { role: roleToApi(box.value) });
+            row.dataset.status = box.value;
+            chipCounts(rows, (r) => r.dataset.status);
+            toast(`${box.dataset.userName} is now ${ROLE_LABELS[box.value].toLowerCase()}`);
+        } catch (e) {
+            box.value = before;
+            toast(e.message);
+        }
+    });
+}
+
+// ---------------------------------------------------------------- extras
+
+async function extras() {
+    const body = $('[data-extras-body]');
+    if (!body) return;
+    let all;
+    try {
+        all = await api('GET', 'additions/all.json');
+    } catch (e) {
+        toast(e.message);
+        return;
+    }
+    const template = $('[data-extra-template]');
+    all.forEach((a) => {
+        let row = $(`[data-extra-row="${a.id}"]`, body);
+        if (!row) {
+            row = template.content.firstElementChild.cloneNode(true);
+            row.dataset.extraRow = a.id;
+            $('[data-extra-name]', row).textContent = a.name;
+            $('[data-extra-description]', row).textContent = a.description;
+            $('[data-extra-price]', row).textContent = euro(a.price.amount);
+            $('[data-extra-label]', row).textContent = 'Offer ' + a.name;
+            body.append(row);
+        }
+        const box = $('input[type="checkbox"]', row);
+        box.checked = a.is_active;
+        box.dataset.extraId = a.id;
+        setBadge($('.badge', row), a.is_active ? 'active' : 'hidden', a.is_active ? 'Offered' : 'Hidden');
+    });
+
+    body.addEventListener('change', async (event) => {
+        const box = event.target.closest('input[type="checkbox"]');
+        if (!box) return;
+        const record = all.find((a) => a.id === Number(box.dataset.extraId));
+        try {
+            await api('POST', `additions/${record.id}/update`, {
+                name: record.name,
+                description: record.description,
+                price: record.price.amount,
+                is_active: box.checked,
+            });
+            record.is_active = box.checked;
+            setBadge($('.badge', box.closest('tr')), box.checked ? 'active' : 'hidden', box.checked ? 'Offered' : 'Hidden');
+            toast(`${record.name} is ${box.checked ? 'offered again' : 'hidden from checkout'}`);
+        } catch (e) {
+            box.checked = !box.checked;
+            toast(e.message);
+        }
+    });
+}
+
+// ---------------------------------------------------------------- add a car
+
+function carForm() {
+    const form = $('[data-car-form]');
+    if (!form) return;
+    const el = (name) => form.elements[name];
+    const val = (name) => {
+        const field = el(name);
+        return field instanceof RadioNodeList ? field.value : field?.value?.trim() ?? '';
+    };
+    const number = (name) => (val(name) === '' ? undefined : Number(val(name).replace(/\D/g, '')));
+
+    // The backend starts every car as available and gives it to whoever adds it
+    ['status', 'salesman_id'].forEach((name) => {
+        const field = el(name)?.closest('.field');
+        if (field) field.hidden = true;
+    });
+    const description = el('description');
+    description.required = true;
+    description.dataset.error = 'Describe the car in a sentence or two.';
+
+    form.addEventListener(
+        'submit',
+        async (event) => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (!validate(form)) return;
+            const button = $('button[type="submit"]', form);
+            button.classList.add('is-loading');
+            const body = {
+                brand: val('brand'),
+                model: val('model'),
+                variant: val('variant'),
+                is_used: val('is_used') === '1',
+                car_category: val('car_category'),
+                colour: val('colour'),
+                production_year: number('production_year'),
+                mileage: number('mileage'),
+                vin: val('vin').toUpperCase(),
+                engine_type: val('engine_type'),
+                transmission: val('transmission'),
+                number_of_gears: number('number_of_gears'),
+                horsepower: number('horsepower'),
+                engine: val('engine'),
+                price: number('price'),
+                description: val('description'),
+            };
+            let car;
+            try {
+                car = await api('POST', 'cars', body);
+            } catch (e) {
+                button.classList.remove('is-loading');
+                Object.entries(e.details || {}).forEach(([key, messages]) => {
+                    if (el(key) && !(el(key) instanceof RadioNodeList)) showError(el(key), messages[0]);
+                });
+                toast(firstDetail(e));
+                return;
+            }
+            // The car exists from here on: a second press must not add it twice, so a later
+            // problem is reported on the cars list instead of keeping the form open
+            let problem = '';
+            try {
+                const extrasChosen = $$('input[name="additions"]:checked', form).map((box) => Number(box.value));
+                await api('POST', `cars/${car.id}/additions`, { addition_ids: extrasChosen });
+                const files = Array.from($('[data-photo-input]').files).slice(0, 12);
+                for (const [i, file] of files.entries()) {
+                    const upload = new FormData();
+                    upload.append('image', file);
+                    upload.append('is_primary', i === 0 ? '1' : '0');
+                    await api('POST', `cars/${car.id}/images`, upload).catch((e) => {
+                        problem = `${file.name} was not uploaded: ${e.message}`;
+                    });
+                }
+            } catch (e) {
+                problem = `Its extras could not be saved: ${e.message}`;
+            }
+            store.set('flash', `${car.brand} ${car.model} is published${problem ? '. ' + problem : ''}`);
+            window.location.href = data().routes.carsList;
+        },
+        { capture: true },
+    );
+}
+
+export async function initBackofficeLive() {
+    await Promise.all([dashboard(), cars(), sales(), users(), extras()]);
+    carForm();
+}

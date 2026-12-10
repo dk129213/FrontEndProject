@@ -11,7 +11,7 @@
         @foreach ($stats as $stat)
             <div class="stat-tile">
                 <span class="label">{{ $stat['label'] }}</span>
-                <span class="stat">{{ $stat['value'] }}</span>
+                <span class="stat" data-stat="{{ $loop->index }}">{{ $stat['value'] }}</span>
             </div>
         @endforeach
     </div>
@@ -25,7 +25,7 @@
             <div class="table-wrap">
                 <table class="table">
                     <thead><tr><th scope="col">Order</th><th scope="col">Car</th><th scope="col" class="right">Total</th><th scope="col">Payment</th></tr></thead>
-                    <tbody>
+                    <tbody data-dash-sales>
                         @forelse ($sales as $sale)
                             <tr>
                                 <td class="nowrap"><span class="mono">{{ $sale['id'] }}</span><br><span class="caption">{{ $sale['buyer']['name'] }}</span></td>
@@ -50,7 +50,7 @@
                 <table class="table">
                     <tbody>
                         @foreach ($cars as $car)
-                            <tr>
+                            <tr data-dash-car data-salesman-id="{{ $car['salesman_id'] }}">
                                 <td>
                                     <div class="cell-car" style="min-width: 0">
                                         <img src="{{ $car['image'] }}" alt="" width="144" height="90">

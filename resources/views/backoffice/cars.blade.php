@@ -37,7 +37,7 @@
             </thead>
             <tbody data-table-body>
                 @foreach ($cars as $car)
-                    <tr data-row data-status="{{ $car['status'] }}" data-search="{{ strtolower($car['name'].' '.$car['variant'].' '.$car['vin']) }}">
+                    <tr data-row data-salesman-id="{{ $car['salesman_id'] }}" data-status="{{ $car['status'] }}" data-search="{{ strtolower($car['name'].' '.$car['variant'].' '.$car['vin']) }}">
                         <td>
                             <div class="cell-car">
                                 <img src="{{ $car['image'] }}" alt="" loading="lazy" width="144" height="90">

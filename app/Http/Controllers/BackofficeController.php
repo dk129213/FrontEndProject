@@ -16,7 +16,7 @@ class BackofficeController extends Controller
 
     public function salesDashboard(): View
     {
-        $mine = Catalog::cars()->where('salesman_id', self::DEMO_SALESMAN_ID);
+        $mine = self::mine();
         $sales = Catalog::sales()->where('salesman_id', self::DEMO_SALESMAN_ID);
 
         return view('backoffice.dashboard', [
@@ -28,7 +28,8 @@ class BackofficeController extends Controller
                 ['label' => 'Sold value', 'value' => euro($sales->where('payment_status', 'paid')->sum('total_price'))],
             ],
             'sales' => $sales->take(5),
-            'cars' => $mine->sortByDesc('created_at')->take(5),
+            // With the backend the browser keeps the logged-in salesperson's five
+            'cars' => Catalog::live() ? $mine->sortByDesc('created_at') : $mine->sortByDesc('created_at')->take(5),
         ]);
     }
 
@@ -36,7 +37,7 @@ class BackofficeController extends Controller
     {
         return view('backoffice.cars', [
             'area' => 'sales',
-            'cars' => Catalog::cars()->where('salesman_id', self::DEMO_SALESMAN_ID)->values(),
+            'cars' => self::mine()->values(),
         ]);
     }
 
@@ -98,6 +99,15 @@ class BackofficeController extends Controller
     public function adminExtras(): View
     {
         return view('backoffice.extras', ['area' => 'admin', 'additions' => Catalog::additions()]);
+    }
+
+    /**
+     * The demo salesperson's cars. With the backend, who is logged in is only known in the
+     * browser, so every car is sent and the browser keeps the salesperson's own.
+     */
+    private static function mine()
+    {
+        return Catalog::live() ? Catalog::cars() : Catalog::cars()->where('salesman_id', self::DEMO_SALESMAN_ID);
     }
 
     private function carForm(string $area): View
