@@ -71,9 +71,11 @@ services:
     build:
       context: .
       dockerfile: docker/frontend/Dockerfile
-    command: ['php', 'artisan', 'riva:seed-backend']
+    # $$ is a plain $ for the shell: an empty APP_KEY gets a made-up one, as in the frontend
+    command: ['sh', '-c', 'export APP_KEY="$${APP_KEY:-$$(php artisan key:generate --show --no-ansi)}"; exec php artisan riva:seed-backend']
     environment:
-      APP_KEY: ${APP_KEY:?Set APP_KEY in .env (php artisan key:generate)}
+      APP_KEY: ${APP_KEY:-}
+      CACHE_STORE: file
       RIVA_API_URL: http://backend:8000/api/v1
       RIVA_ADMIN_EMAIL: ${RIVA_ADMIN_EMAIL:-admin@rivamotors.example}
       RIVA_DEMO_PASSWORD: ${RIVA_DEMO_PASSWORD}
@@ -88,9 +90,12 @@ services:
       context: .
       dockerfile: docker/frontend/Dockerfile
     environment:
-      APP_KEY: ${APP_KEY:?Set APP_KEY in .env (php artisan key:generate)}
+      APP_KEY: ${APP_KEY:-}
       APP_ENV: local
       APP_DEBUG: 'true'
+      # The website keeps no database of its own: sessions and cache are files in the container
+      SESSION_DRIVER: file
+      CACHE_STORE: file
       APP_URL: http://localhost:${RIVA_PORT:-8000}
       RIVA_API_URL: http://backend:8000/api/v1
       PHP_CLI_SERVER_WORKERS: 8

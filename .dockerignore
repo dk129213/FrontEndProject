@@ -17,3 +17,6 @@ bootstrap/cache/*.php
 .cursor
 .idea
 .vscode
+
+# A local SQLite file would hide settings that a fresh copy is missing
+database/*.sqlite*

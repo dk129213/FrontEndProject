@@ -6,7 +6,43 @@ Built with **PHP 8.4, Laravel 13, Blade, plain CSS and JavaScript**, following t
 
 The look is a car studio, inspired by premium dealer sites: every car is cut out of its photo and shown on a lit studio panel, on cool grey pages, with orange kept for actions. Dark mode is a graphite studio with a spotlight. The site follows the device's light or dark setting, and the sun/moon button in the header switches and remembers it.
 
-## Try it
+## Run the whole project (Docker)
+
+This runs everything on your own computer: the database, the backend team's API (built straight from https://github.com/dk129213/Backend) and this website. You only need **Docker Desktop** and **Git**, no PHP or Node.
+
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and [Git](https://git-scm.com/downloads), then start Docker Desktop.
+2. Download the project and make your settings file:
+
+   ```powershell
+   git clone https://github.com/dk129213/FrontEndProject.git
+   cd FrontEndProject
+   copy .env.example .env
+   ```
+
+3. Open `.env` and choose a password for the demo accounts (at least 12 characters), for example `RIVA_DEMO_PASSWORD=my-school-demo-1`.
+4. Start it. The first time takes a few minutes, as it downloads and builds everything:
+
+   ```powershell
+   docker compose up --build
+   ```
+
+5. When the log says `riva-frontend-1 ... Started`, open http://localhost:8000.
+
+Log in with these accounts, all with the password from step 3:
+
+| Role | Email |
+| --- | --- |
+| Admin | `admin@rivamotors.example` |
+| Sales team | `sales@rivamotors.example`, `ivana.peric@rivamotors.example` |
+| Customer | `customer@rivamotors.example` |
+
+Or register a new customer account on the site. Stop it with `Ctrl+C` or `docker compose down`. To start again with fresh sample data: `docker compose down -v`, then `docker compose up`.
+
+**Emails** (order receipts, "Sell your car" requests, car questions) are only sent when `.env` has mail settings; see the comments in `.env.example`. Without them the site works the same and simply sends no email.
+
+## Try it (sample data, no Docker)
+
+The live site on GitHub Pages and `php artisan serve` without Docker use sample data and simulated logins:
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -26,22 +62,6 @@ Payment is simulated, Stripe-style. No money moves and no card data leaves the b
 Use any future expiry date and any 3-digit security code.
 
 The **Open on your phone** page (`/scan`) shows a QR code that opens the login page on a phone.
-
-## Two homepages
-
-- **Standard** (`/`): a showroom turntable of cut-out cars.
-- **Cinematic** (`/cinematic`): a 12-second car film in five chapters. Each scroll, swipe or arrow key plays the real video on to the next chapter and shows its caption; scrolling back up plays a reversed copy of the film. The last chapter ends on the search bar, then the page scrolls normally.
-
-A small switch at the bottom of both lets the owner compare them. The film lives in `public/video` as a forward and a reversed MP4, in 1600px for desktop and 960px for phones. To use a different film:
-
-```bash
-ffmpeg -i film.mp4 -an -vf scale=1600:-2 -c:v libx264 -crf 25 -g 12 -movflags +faststart public/video/film-1600.mp4
-ffmpeg -i film.mp4 -an -vf scale=1600:-2,reverse -c:v libx264 -crf 25 -g 12 -movflags +faststart public/video/film-1600-reverse.mp4
-ffmpeg -i film.mp4 -an -vf scale=960:-2 -c:v libx264 -crf 26 -g 12 -movflags +faststart public/video/film-960.mp4
-ffmpeg -i film.mp4 -an -vf scale=960:-2,reverse -c:v libx264 -crf 26 -g 12 -movflags +faststart public/video/film-960-reverse.mp4
-```
-
-Where each chapter stops is set with `data-at` (0 to 1 through the film) in `resources/views/storefront/partials/cinematic.blade.php`.
 
 ## API
 
@@ -77,9 +97,9 @@ curl -X POST http://localhost:8000/api/v1/sales -H "Content-Type: application/js
 | Sales team | Dashboard, my cars, add a car, my sales |
 | Admin | Dashboard, all cars, add a car, sales, users and roles, extras |
 
-## Run it locally
+## Run only the website (sample data)
 
-Needs PHP 8.3+, Composer and Node 20+.
+Without Docker the website runs on its own sample data. Needs PHP 8.3+, Composer and Node 20+.
 
 ```bash
 composer install

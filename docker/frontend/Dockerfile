@@ -20,4 +20,5 @@ COPY . .
 COPY --from=assets /app/public/build ./public/build
 RUN composer dump-autoload --optimize && php artisan package:discover
 EXPOSE 8000
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+# Without an APP_KEY in .env, the container makes its own (nothing it encrypts needs to outlive it)
+CMD ["sh", "-c", "export APP_KEY=\"${APP_KEY:-$(php artisan key:generate --show --no-ansi)}\"; exec php artisan serve --host=0.0.0.0 --port=8000"]
